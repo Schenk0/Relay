@@ -18,7 +18,9 @@ import UniformTypeIdentifiers
   var pending = RelayStore.load(PendingPair.self, account: "pending")
   var items: [RelayItem] = []
   var devices: [RelayDevice] = []
-  private(set) var activeSessions: [RelayDevice] = []
+  private var sessionSnapshot: [RelayDevice] = []
+  // Recheck local expiry when the picker opens, even if polling has failed.
+  var activeSessions: [RelayDevice] { sessionSnapshot.filter(\.active) }
   var error: String?
   var notice: String?
   var busy = false
@@ -143,7 +145,7 @@ import UniformTypeIdentifiers
       // Equatable lists let Observation skip unchanged polls. Sessions can expire between polls
       // even when the server returns exactly the same devices.
       self.devices = devices
-      activeSessions = devices.filter { $0.scope == "session" && $0.active }
+      sessionSnapshot = devices.filter { $0.scope == "session" && $0.active }
       self.items = items
       queued = try api.queuedCount()
       connected = true
@@ -333,7 +335,7 @@ import UniformTypeIdentifiers
     identity = nil
     items = []
     devices = []
-    activeSessions = []
+    sessionSnapshot = []
     pending = nil
     connected = false
     hasLoaded = false
