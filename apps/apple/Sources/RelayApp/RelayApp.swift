@@ -316,7 +316,7 @@ struct RelayView: View {
         Text("Send to").foregroundStyle(.secondary)
         Picker("Destination", selection: $model.target) {
           Text("My devices").tag("owner")
-          ForEach(model.devices.filter { $0.scope == "session" && $0.active }) {
+          ForEach(model.activeSessions) {
             Text($0.name).tag($0.id)
           }
         }.labelsHidden()
