@@ -26,7 +26,7 @@ public struct RelayAccess: Codable, Sendable {
   public let id, token, scope, name: String
   public let expiresAt: Double?
 }
-public struct RelayDevice: Codable, Identifiable, Sendable {
+public struct RelayDevice: Codable, Identifiable, Sendable, Equatable {
   public let id, name, scope: String
   public let createdAt: Double
   public let expiresAt: Double?
@@ -36,12 +36,12 @@ public struct RelayDevice: Codable, Identifiable, Sendable {
     !revoked && (expiresAt == nil || expiresAt! > Date().timeIntervalSince1970 * 1000)
   }
 }
-public struct RelayTransfer: Codable, Identifiable, Sendable {
+public struct RelayTransfer: Codable, Identifiable, Sendable, Equatable {
   public let id, scope, author, metadata: String
   public let createdAt, expiresAt: Double
   public let size: Int
 }
-public struct RelayMetadata: Codable, Sendable {
+public struct RelayMetadata: Codable, Sendable, Equatable {
   public let name, type, kind: String
   public init(name: String, type: String, kind: String) {
     self.name = name
@@ -49,7 +49,7 @@ public struct RelayMetadata: Codable, Sendable {
     self.kind = kind
   }
 }
-public struct RelayItem: Identifiable, Sendable {
+public struct RelayItem: Identifiable, Sendable, Equatable {
   public let transfer: RelayTransfer
   public let info: RelayMetadata
   public let key: String

@@ -18,6 +18,7 @@ import UniformTypeIdentifiers
   var pending = RelayStore.load(PendingPair.self, account: "pending")
   var items: [RelayItem] = []
   var devices: [RelayDevice] = []
+  private(set) var activeSessions: [RelayDevice] = []
   var error: String?
   var notice: String?
   var busy = false
@@ -123,7 +124,8 @@ import UniformTypeIdentifiers
           : items.filter {
             !known.contains($0.id) && $0.transfer.author != identity.id
           }
-        UserDefaults.standard.set(items.map(\.id), forKey: receiptKey)
+        let received = items.map(\.id)
+        if previous != received { UserDefaults.standard.set(received, forKey: receiptKey) }
       #else
         let known = Set(self.items.map(\.id))
         let incoming =
@@ -138,7 +140,10 @@ import UniformTypeIdentifiers
           userInfo: ["items": incoming])
       }
       hasLoaded = true
+      // Equatable lists let Observation skip unchanged polls. Sessions can expire between polls
+      // even when the server returns exactly the same devices.
       self.devices = devices
+      activeSessions = devices.filter { $0.scope == "session" && $0.active }
       self.items = items
       queued = try api.queuedCount()
       connected = true
@@ -328,6 +333,7 @@ import UniformTypeIdentifiers
     identity = nil
     items = []
     devices = []
+    activeSessions = []
     pending = nil
     connected = false
     hasLoaded = false
